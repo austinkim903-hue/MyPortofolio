@@ -12,46 +12,9 @@ const sidebar = document.querySelector("[data-sidebar]");
 const sidebarBtn = document.querySelector("[data-sidebar-btn]");
 
 // sidebar toggle functionality for mobile
-sidebarBtn.addEventListener("click", function () { elementToggleFunc(sidebar); });
-
-
-
-// testimonials variables
-const testimonialsItem = document.querySelectorAll("[data-testimonials-item]");
-const modalContainer = document.querySelector("[data-modal-container]");
-const modalCloseBtn = document.querySelector("[data-modal-close-btn]");
-const overlay = document.querySelector("[data-overlay]");
-
-// modal variable
-const modalImg = document.querySelector("[data-modal-img]");
-const modalTitle = document.querySelector("[data-modal-title]");
-const modalText = document.querySelector("[data-modal-text]");
-
-// modal toggle function
-const testimonialsModalFunc = function () {
-  modalContainer.classList.toggle("active");
-  overlay.classList.toggle("active");
+if (sidebar && sidebarBtn) {
+  sidebarBtn.addEventListener("click", function () { elementToggleFunc(sidebar); });
 }
-
-// add click event to all modal items
-for (let i = 0; i < testimonialsItem.length; i++) {
-
-  testimonialsItem[i].addEventListener("click", function () {
-
-    modalImg.src = this.querySelector("[data-testimonials-avatar]").src;
-    modalImg.alt = this.querySelector("[data-testimonials-avatar]").alt;
-    modalTitle.innerHTML = this.querySelector("[data-testimonials-title]").innerHTML;
-    modalText.innerHTML = this.querySelector("[data-testimonials-text]").innerHTML;
-
-    testimonialsModalFunc();
-
-  });
-
-}
-
-// add click event to modal close button
-modalCloseBtn.addEventListener("click", testimonialsModalFunc);
-overlay.addEventListener("click", testimonialsModalFunc);
 
 
 
@@ -61,15 +24,17 @@ const selectItems = document.querySelectorAll("[data-select-item]");
 const selectValue = document.querySelector("[data-selecct-value]");
 const filterBtn = document.querySelectorAll("[data-filter-btn]");
 
-select.addEventListener("click", function () { elementToggleFunc(this); });
+if (select) {
+  select.addEventListener("click", function () { elementToggleFunc(this); });
+}
 
 // add event in all select items
 for (let i = 0; i < selectItems.length; i++) {
   selectItems[i].addEventListener("click", function () {
 
     let selectedValue = this.innerText.toLowerCase();
-    selectValue.innerText = this.innerText;
-    elementToggleFunc(select);
+    if (selectValue) selectValue.innerText = this.innerText;
+    if (select) elementToggleFunc(select);
     filterFunc(selectedValue);
 
   });
@@ -102,10 +67,10 @@ for (let i = 0; i < filterBtn.length; i++) {
   filterBtn[i].addEventListener("click", function () {
 
     let selectedValue = this.innerText.toLowerCase();
-    selectValue.innerText = this.innerText;
+    if (selectValue) selectValue.innerText = this.innerText;
     filterFunc(selectedValue);
 
-    lastClickedBtn.classList.remove("active");
+    if (lastClickedBtn) lastClickedBtn.classList.remove("active");
     this.classList.add("active");
     lastClickedBtn = this;
 
@@ -125,7 +90,7 @@ for (let i = 0; i < formInputs.length; i++) {
   formInputs[i].addEventListener("input", function () {
 
     // check form validation
-    if (form.checkValidity()) {
+    if (form && form.checkValidity()) {
       formBtn.removeAttribute("disabled");
     } else {
       formBtn.setAttribute("disabled", "");
@@ -135,37 +100,29 @@ for (let i = 0; i < formInputs.length; i++) {
 }
 
 // form submission handler
-form.addEventListener("submit", function (e) {
-  e.preventDefault();
-  
-  // Show loading state
-  const originalText = formBtn.innerHTML;
-  formBtn.setAttribute("disabled", "");
-  formBtn.innerHTML = '<span>Sending...</span>';
-  
-  // Get form data
-  const formData = {
-    fullname: form.fullname.value,
-    email: form.email.value,
-    message: form.message.value
-  };
-  
-  // Send email using EmailJS
-  emailjs.send("service_id", "template_id", formData)
-    .then(function(response) {
-      console.log("SUCCESS", response.status, response.text);
-      // Reset form
-      form.reset();
-      formBtn.innerHTML = originalText;
-      formBtn.setAttribute("disabled", "");
-      alert("Message sent successfully!");
-    }, function(error) {
-      console.log("FAILED", error);
-      formBtn.innerHTML = originalText;
-      formBtn.removeAttribute("disabled");
-      alert("Failed to send message. Please try again or contact directly.");
-    });
-});
+if (form && formBtn) {
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const recipientEmail = "austineoluoch46@gmail.com";
+    const fullname = form.fullname.value.trim();
+    const senderEmail = form.email.value.trim();
+    const message = form.message.value.trim();
+
+    const subject = encodeURIComponent(`Portfolio contact from ${fullname}`);
+    const body = encodeURIComponent(
+      `Name: ${fullname}\nEmail: ${senderEmail}\n\nMessage:\n${message}`
+    );
+
+    const gmailComposeUrl =
+      `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipientEmail)}&su=${subject}&body=${body}`;
+
+    window.location.href = gmailComposeUrl;
+
+    form.reset();
+    formBtn.setAttribute("disabled", "");
+  });
+}
 
 
 
@@ -177,14 +134,23 @@ const pages = document.querySelectorAll("[data-page]");
 for (let i = 0; i < navigationLinks.length; i++) {
   navigationLinks[i].addEventListener("click", function () {
 
-    for (let i = 0; i < pages.length; i++) {
-      if (this.innerHTML.toLowerCase() === pages[i].dataset.page) {
-        pages[i].classList.add("active");
-        navigationLinks[i].classList.add("active");
+    const targetPage = this.textContent.trim().toLowerCase();
+
+    for (let j = 0; j < pages.length; j++) {
+      pages[j].classList.remove("active");
+    }
+
+    for (let j = 0; j < navigationLinks.length; j++) {
+      navigationLinks[j].classList.remove("active");
+    }
+
+    this.classList.add("active");
+
+    for (let j = 0; j < pages.length; j++) {
+      if (pages[j].dataset.page === targetPage) {
+        pages[j].classList.add("active");
         window.scrollTo(0, 0);
-      } else {
-        pages[i].classList.remove("active");
-        navigationLinks[i].classList.remove("active");
+        break;
       }
     }
 
